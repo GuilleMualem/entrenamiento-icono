@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Entrenamiento</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -25,6 +26,13 @@
     border-radius: 10px; padding: 6px; display: none; z-index: 3; }
   #menu button, #menu a { display: block; background: none; color: #f3f1ea; text-align: left; font-weight: 400;
     padding: 10px 12px; text-decoration: none; font-size: .95rem; }
+  #boot { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 18px; background: #0b0b0c; color: #b9b6ac; font-size: 14px; transition: opacity .2s; }
+  #boot.done { opacity: 0; pointer-events: none; }
+  #boot svg.logo { width: 84px; aspect-ratio: 20 / 11; }
+  #boot i { width: 14px; height: 14px; border: 2px solid #3a3a3d; border-top-color: #e9c061; border-radius: 50%;
+    display: inline-block; margin-right: 8px; vertical-align: -3px; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 </head>
 <body>
@@ -34,6 +42,11 @@
   <input id="url" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
   <div id="err"></div>
   <button id="save">Guardar y abrir</button>
+</div>
+<div id="boot" aria-live="polite">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="db" viewBox="50 140 400 220" fill="#e9c061"><rect x="55" y="236" width="390" height="28" rx="14"/><rect x="100" y="145" width="46" height="210" rx="16"/><rect x="156" y="180" width="34" height="140" rx="12"/><rect x="354" y="145" width="46" height="210" rx="16"/><rect x="310" y="180" width="34" height="140" rx="12"/></symbol></svg>
+  <svg class="logo" aria-hidden="true"><use href="#db"/></svg>
+  <span><i></i>Cargando…</span>
 </div>
 <iframe id="app" title="Entrenamiento" hidden></iframe>
 <button id="gear" aria-label="Opciones">⋯</button>
@@ -45,6 +58,8 @@
 var KEY = 'dashUrl';
 var OK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
 var setup = document.getElementById('setup'), app = document.getElementById('app');
+var boot = document.getElementById('boot');
+app.addEventListener('load', function () { boot.classList.add('done'); });
 var gear = document.getElementById('gear'), menu = document.getElementById('menu');
 
 function show() {
@@ -54,8 +69,10 @@ function show() {
     app.hidden = false; gear.style.display = 'block';
     document.getElementById('direct').href = url;
     app.src = url;
+    boot.classList.remove('done');
   } else {
     app.hidden = true; gear.style.display = 'none';
+    boot.classList.add('done');
     setup.style.display = 'flex';
   }
 }
