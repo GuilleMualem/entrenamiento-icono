@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dansk</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#faf7f0">
+<style>
+  html, body { height: 100%; margin: 0; background: #faf7f0; color: #25231f;
+    font-family: Roboto, system-ui, sans-serif; }
+  #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #faf7f0; }
+  #setup { display: none; min-height: 100%; box-sizing: border-box; padding: 24px;
+    flex-direction: column; justify-content: center; gap: 14px; }
+  #setup h1 { margin: 0; font-size: 1.5rem; font-weight: 600; }
+  #setup p { margin: 0; color: #8a8579; line-height: 1.4; }
+  #setup input { font-size: 1rem; padding: 12px; border-radius: 10px; border: 1px solid #e3dccb;
+    background: #fff; color: #25231f; }
+  button { font-size: 1rem; padding: 12px; border-radius: 10px; border: 0; background: #527b5e; color: #fff; font-weight: 600; }
+  #err { color: #b3402d; min-height: 1.2em; }
+  #gear { position: fixed; right: 8px; top: 8px; width: 30px; height: 30px; padding: 0; border-radius: 50%;
+    background: rgba(37,35,31,.08); color: #8a8579; font-size: 16px; display: none; z-index: 2; }
+  #menu { position: fixed; right: 8px; top: 44px; background: #fff; border: 1px solid #eae3d4;
+    border-radius: 10px; padding: 6px; display: none; z-index: 3; }
+  #menu button, #menu a { display: block; background: none; color: #25231f; text-align: left; font-weight: 400;
+    padding: 10px 12px; text-decoration: none; font-size: .95rem; }
+  #boot { position: fixed; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center;
+    background: #faf7f0; color: #8a8579; font-size: 14px; transition: opacity .2s; }
+  #boot.done { opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="setup">
+  <h1>dansk</h1>
+  <p>Pegá el enlace de la aplicación (termina en /exec). Se guarda solo en este teléfono.</p>
+  <input id="url" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+  <div id="err"></div>
+  <button id="save">Guardar enlace</button>
+</div>
+<div id="boot">Cargando…</div>
+<iframe id="app" title="Dansk" hidden></iframe>
+<button id="gear" aria-label="Opciones">⋯</button>
+<div id="menu">
+  <a id="direct" target="_top">Abrir directo</a>
+  <button id="change">Cambiar enlace</button>
+</div>
+<script>
+// Clave propia: este origen también lo usa Workout Training ('dashUrl'); no se comparten datos.
+var KEY = 'danskUrl';
+var OK = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+var setup = document.getElementById('setup'), app = document.getElementById('app');
+var boot = document.getElementById('boot');
+app.addEventListener('load', function () { boot.classList.add('done'); });
+var gear = document.getElementById('gear'), menu = document.getElementById('menu');
+
+function show() {
+  var url = localStorage.getItem(KEY);
+  if (url && OK.test(url)) {
+    setup.style.display = 'none';
+    app.hidden = false; gear.style.display = 'block';
+    document.getElementById('direct').href = url;
+    app.src = url;
+    boot.classList.remove('done');
+  } else {
+    app.hidden = true; gear.style.display = 'none';
+    boot.classList.add('done');
+    setup.style.display = 'flex';
+  }
+}
+document.getElementById('save').onclick = function () {
+  var v = document.getElementById('url').value.trim();
+  if (!OK.test(v)) { document.getElementById('err').textContent = 'El enlace tiene que terminar en /exec.'; return; }
+  localStorage.setItem(KEY, v); show();
+};
+gear.onclick = function () { menu.style.display = menu.style.display === 'block' ? 'none' : 'block'; };
+document.getElementById('change').onclick = function () {
+  menu.style.display = 'none'; localStorage.removeItem(KEY); app.src = 'about:blank'; show();
+};
+// Service worker propio, con alcance limitado a esta subcarpeta.
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' });
+show();
+</script>
+</body>
+</html>
